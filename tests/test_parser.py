@@ -162,3 +162,12 @@ def test_parse_employee_services_raises_error_for_unexpected_type() -> None:
 
     with pytest.raises(ValueError):
         parse_employee_services(employee)
+
+def test_normalize_items_rejects_non_dict_list_items() -> None:
+    items = [
+        {"UID": "1"},
+        123,
+    ]
+
+    with pytest.raises(ValueError):
+        normalize_items(items)

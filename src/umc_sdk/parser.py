@@ -9,9 +9,14 @@ def parse_response_items(
 
 def normalize_items(items: object) -> list[dict]:
     if isinstance(items, dict):
-        return [items]
+        items = [items]
 
     if isinstance(items, list):
+        if not all(isinstance(item, dict) for item in items):
+            raise ValueError(
+                "All response items must be objects"
+            )
+
         return items
 
     if items == "" or items is None:

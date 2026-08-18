@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 from email.message import Message
 from umc_sdk.client import BitUmcClient
 from umc_sdk.exceptions import UmcSdkHttpError, UmcSdkConnectionError
+from umc_sdk.models import Employee
 
 
 def test_request_dictionary_data_sends_expected_request() -> None:
@@ -77,11 +78,25 @@ def test_get_employees_returns_normalized_employees() -> None:
         password="password",
     )
 
+    uid = "employee-1"
+    full_name = "Тест Тестов"
+    first_name = "Тест"
+    last_name = "Тестов"
+    second_name = ""
+    specialty_name = "Офтальмолог"
+    specialty_uid = ""
+    clinic_uid = "clinic-1"
+
     response_data = {
         "Ответ": {
             "Сотрудник": {
-                "UID": "employee-1",
-                "Наименование": "Тест Тест",
+                "UID": uid,
+                "Наименование": full_name,
+                "Имя": first_name,
+                "Фамилия": last_name,
+                "Отчество": second_name,
+                "Специализация": specialty_name,
+                "Организация": clinic_uid,
             }
         }
     }
@@ -94,10 +109,15 @@ def test_get_employees_returns_normalized_employees() -> None:
         result = client.get_employees()
 
     assert result == [
-        {
-            "UID": "employee-1",
-            "Наименование": "Тест Тест",
-        }
+        Employee(
+            uid=uid,
+            full_name=full_name,
+            first_name=first_name,
+            last_name=last_name,
+            specialty_name=specialty_name,
+            specialty_uid=specialty_uid,
+            clinic_uid=clinic_uid,
+        )
     ]
 
     request_mock.assert_called_once_with(
@@ -129,8 +149,10 @@ def test_get_employees_returns_multiple_employees() -> None:
         result = client.get_employees()
 
     assert len(result) == 2
-    assert result[0]["UID"] == "employee-1"
-    assert result[1]["UID"] == "employee-2"
+    for employee in result:
+        assert isinstance(employee, Employee)
+    assert result[0].uid == "employee-1"
+    assert result[1].uid == "employee-2"
 
 def test_request_dictionary_data_converts_http_error() -> None:
     client = BitUmcClient(

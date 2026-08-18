@@ -17,10 +17,7 @@ try:
 
     print(
         clinics,
-        {
-            employee['Специализация']
-            for employee in employees
-        },
+        employees.pop(),
         services.pop()
     )
 except UmcSdkHttpError as ex:

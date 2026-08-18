@@ -3,8 +3,10 @@ import urllib.request
 import urllib.error
 import base64
 
+from umc_sdk.mapper import map_employee, map_clinic, map_service
+from umc_sdk.models import Employee, Clinic, Service
 from umc_sdk.parser import parse_response_items
-from umc_sdk.exceptions import UmcSdkHttpError, UmcSdkError, UmcSdkConnectionError
+from umc_sdk.exceptions import UmcSdkHttpError, UmcSdkConnectionError
 
 
 class BitUmcClient:
@@ -80,23 +82,34 @@ class BitUmcClient:
                 f"BitMedic connection error: {exc.reason}"
             ) from exc
 
-    def get_clinics(self) -> list[dict]:
-        return parse_response_items(
+    def get_clinics(self) -> list[Clinic]:
+        items = parse_response_items(
             self._request_dictionary_data(method="GetListClinic"),
             'Клиника'
         )
+        return [
+            map_clinic(item)
+            for item in items
+        ]
 
 
-    def get_employees(self) -> list[dict]:
-        return parse_response_items(
+    def get_employees(self) -> list[Employee]:
+        items = parse_response_items(
             self._request_dictionary_data(method="GetListEmployees"),
             'Сотрудник'
         )
+        return [
+            map_employee(item)
+            for item in items
+        ]
 
-
-    def get_services(self) -> list[dict]:
-        return parse_response_items(
+    def get_services(self) -> list[Service]:
+        items = parse_response_items(
             self._request_dictionary_data(method="GetNomenclatureAndPrices"),
             'Каталог'
         )
+        return [
+            map_service(item)
+            for item in items
+        ]
 
